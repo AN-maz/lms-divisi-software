@@ -1,10 +1,8 @@
 import { FiMoon, FiSun } from 'react-icons/fi';
 import useThemeStore, { TEMA } from '../store/useThemeStore';
 
-// Tombol ganti tema. `variant` mengatur gaya agar menyatu dengan tiap halaman:
-//   - 'pill'   : tombol bulat mengambang (halaman baca materi)
-//   - 'inline' : tombol kotak sejajar ikon sosial/aksi (header & footer)
-const ThemeToggle = ({ variant = 'inline', className = '' }) => {
+// Tombol ganti tema. Bentuk dan ukurannya seragam di semua halaman (44x44px).
+const ThemeToggle = ({ className = '' }) => {
   const tema = useThemeStore((state) => state.tema);
   const toggleTema = useThemeStore((state) => state.toggleTema);
 
@@ -12,9 +10,7 @@ const ThemeToggle = ({ variant = 'inline', className = '' }) => {
   const label = gelap ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
 
   const gaya =
-    variant === 'pill'
-      ? 'h-9 w-9 rounded-full bg-[var(--lms-surface)] border border-[var(--lms-border)] hover:bg-[var(--lms-surface-3)] shadow-lg'
-      : 'h-10 w-10 rounded bg-[var(--lms-surface)] border border-[var(--lms-border)] hover:bg-[var(--color-software-tosca)] hover:text-black';
+    'h-11 w-11 rounded-full border border-[var(--lms-border)] bg-[var(--lms-surface)] text-[var(--lms-text-body)] shadow-md transition-all hover:border-[var(--lms-border-strong)] hover:bg-[var(--lms-surface-3)] hover:text-[var(--lms-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lms-accent-text)]';
 
   return (
     <button
@@ -23,9 +19,9 @@ const ThemeToggle = ({ variant = 'inline', className = '' }) => {
       title={label}
       aria-label={label}
       aria-pressed={gelap}
-      className={`flex items-center justify-center text-[var(--lms-text-muted)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-software-tosca)] ${gaya} ${className}`}
+      className={`flex items-center justify-center ${gaya} ${className}`}
     >
-      {gelap ? <FiSun size={18} /> : <FiMoon size={18} />}
+      {gelap ? <FiSun size={20} /> : <FiMoon size={20} />}
     </button>
   );
 };
