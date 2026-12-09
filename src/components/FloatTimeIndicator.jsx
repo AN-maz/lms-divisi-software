@@ -24,7 +24,7 @@ const FloatingTimer = ({
     <div className="
       fixed z-[60] flex items-center gap-3 bg-[var(--lms-surface)]/95 backdrop-blur-md border border-[var(--lms-border)] rounded-full shadow-[0_5px_25px_rgba(0,0,0,0.6)]
       px-4 py-2 bottom-8 left-1/2 transform -translate-x-1/2
-      md:absolute md:bottom-auto md:top-4 md:left-auto md:right-6 md:translate-x-0 md:px-3 md:py-1.5
+      md:sticky md:top-4 md:bottom-auto md:left-auto md:translate-x-0 md:self-end md:mr-6 md:px-3 md:py-1.5
       transition-all duration-300 ease-in-out
     ">
       

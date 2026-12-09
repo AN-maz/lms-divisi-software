@@ -263,7 +263,7 @@ const EksplorasiPage = () => {
             ← Kembali ke Hub
           </Link>
           <div className="flex items-center gap-2">
-            <ThemeToggle variant="pill" />
+            <ThemeToggle />
             <button
               onClick={() => setIsSidebarOpen(true)}
               className="text-[var(--lms-text)] flex items-center gap-2 text-sm font-bold bg-[var(--lms-surface-3)] px-3 py-1.5 rounded-md"
@@ -307,14 +307,14 @@ const EksplorasiPage = () => {
             {isLastPage ? (
               <button
                 onClick={() => navigate(backTo)}
-                className="px-8 py-3 bg-[var(--lms-accent-bg)] text-black font-extrabold rounded-lg hover:bg-[var(--lms-accent-bg-hover)] shadow-[0_0_15px_rgba(57,255,90,0.3)] w-full sm:w-auto transition-all"
+                className="btn-gradient-software px-8 py-3 rounded-lg w-full sm:w-auto"
               >
                 Selesai Membaca & Kembali
               </button>
             ) : (
               <button
                 onClick={() => gotoSection(Math.min(sections.length - 1, currentIndex + 1))}
-                className="px-8 py-3 bg-[var(--color-software-tosca)] text-black font-bold rounded-lg hover:bg-[var(--lms-accent-bg-hover)] shadow-[0_0_15px_rgba(32,201,151,0.2)] w-full sm:w-auto transition-colors"
+                className="btn-gradient-software px-8 py-3 rounded-lg w-full sm:w-auto"
               >
                 Selanjutnya →
               </button>
@@ -340,7 +340,7 @@ const EksplorasiPage = () => {
             Module Hub
           </Link>
           <div className="flex items-center gap-2">
-            <ThemeToggle variant="pill" />
+            <ThemeToggle />
             <button
               onClick={() => setIsSidebarOpen(false)}
               className="md:hidden text-[var(--lms-text-muted)] hover:text-[var(--lms-text)] text-xl"
