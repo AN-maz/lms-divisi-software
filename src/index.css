@@ -1,120 +1,292 @@
 @import "tailwindcss";
 
-/* Pilih varian `dark:` berdasarkan atribut data-theme di <html>, bukan media query.
-   Dengan begitu tombol tema mengontrol seluruh halaman. */
+/* 1. Definisi Token Tema & Tipografi Tailwind CSS v4 */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Mapping warna software ke utility class Tailwind */
+  --color-software-bright: #39FF5A;
+  --color-software-tosca: #20C997;
+  --color-software-teal: #008080;
+}
+
+/* Varian dark mode berbasis atribut data-theme di tag <html> */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @layer base {
   :root {
-    /* Tema Warna Divisi Software (tetap di kedua mode) */
-    --color-software-bright: #39FF5A;
-    --color-software-tosca: #20C997;
-    --color-software-teal: #008080;
+    /* Identitas Warna Baku Asli Divisi Software (Figma Inspection) */
+    --color-software-bright: #39FF5A;           /* rgba(57, 255, 90, 1) */
+    --color-software-tosca: #20C997;            /* rgba(32, 201, 151, 1) */
+    --color-software-teal: #008080;             /* rgba(0, 128, 128, 1) */
+    --bg-canvas: #050505;                       /* rgba(5, 5, 5, 1) */
+
+    /* Gradien Linier Ikonik (Stop 0% -> 100%) */
+    --gradient-software: linear-gradient(135deg, #39FF5A 0%, #20C997 100%);
+    --gradient-software-hover: linear-gradient(135deg, #2de54c 0%, #17a97e 100%);
+    --gradient-software-text: var(--gradient-software);
+    --gradient-software-button: var(--gradient-software);
+
+    /* Glow Ambient */
+    --shadow-software-glow: 0 0 25px rgba(57, 255, 90, 0.35);
+    --shadow-software-glow-hover: 0 0 35px rgba(57, 255, 90, 0.5);
+    --lms-header-height: 5.25rem;
+
+    /* Token section tim */
+    --lms-team-bg: #03080e;
+    --lms-team-card: #08111e;
+    --lms-team-card-bg: color-mix(in srgb, var(--lms-team-card) 90%, transparent);
+    --lms-team-card-strong: #0a121e;
+    --lms-team-border: #16253b;
+    --lms-team-badge-bg: color-mix(in srgb, var(--lms-team-card-strong) 85%, transparent);
+    --lms-team-badge-border: #1e2f47;
+    --lms-team-badge-color: #e5e7eb;
+    --lms-team-track: #142337;
+    --lms-team-dot: rgba(32, 201, 151, 0.08);
+    --lms-team-role: #20c997;
+    --lms-team-label: #d1d5db;
+    --lms-team-description: #9ca3af;
+    --lms-team-photo-bg: #0f172a;
+    --lms-team-shadow: none;
+
+    /* Ambient Glow Elips: sebaran diperkecil agar tidak mencapai navbar */
+    --lms-hero-ambient: radial-gradient(
+      ellipse 80% 50% at 50% 40%,
+      rgba(57, 255, 90, 0.12) 0%,
+      rgba(32, 201, 151, 0.07) 30%,
+      transparent 100%
+    );
   }
 
-  /* ---------- MODE GELAP (default) ---------- */
+  /* ---------- MODE GELAP (Default) ---------- */
   [data-theme="dark"] {
     color-scheme: dark;
 
-    --lms-bg: #0a0a0a;            /* latar halaman */
-    --lms-bg-deep: #050505;       /* latar overlay / paling gelap */
-    --lms-surface: #121212;       /* kartu */
-    --lms-surface-2: #161616;     /* header kartu / baris */
-    --lms-surface-3: #1a1a1a;     /* hover / tombol netral */
-    --lms-surface-4: #0d0d0d;     /* panel dalam */
-    --lms-surface-5: #1e1e1e;     /* hover terang */
-    --lms-section: #020b1f;       /* blok section berwarna */
-    --lms-card: #051330;          /* kartu berwarna */
-    --lms-card-2: #1a2b4c;        /* kartu berwarna (lebih terang) */
+    --lms-bg: #050505;            /* Kanvas hitam pekat murni sesuai Figma */
+    --lms-bg-deep: #020617;
+    --lms-surface: #121212;       /* Permukaan kartu */
+    --lms-surface-2: #161616;     /* Header kartu / track scrollbar */
+    --lms-surface-3: #1a1a1a;
+    --lms-surface-4: #0d0d0d;
 
-    --lms-border: #1f2937;        /* border utama (gray-800) */
-    --lms-border-strong: #374151; /* border lebih tegas (gray-700) */
-    --lms-border-soft: #4b5563;   /* gray-600 */
+    --lms-border: #1f2937;        /* Border kartu */
+    --lms-border-strong: #374151;
+    --lms-border-soft: #4b5563;
 
-    --lms-text: #ffffff;          /* teks utama */
-    --lms-text-strong: #e5e7eb;   /* gray-200 */
-    --lms-text-body: #d1d5db;     /* gray-300 */
-    --lms-text-muted: #9ca3af;    /* gray-400 */
-    --lms-text-faint: #6b7280;    /* gray-500 */
-    --lms-text-ghost: #4b5563;    /* gray-600 */
+    --lms-text: #ffffff;          /* Teks heading utama (#FFFFFF) */
+    --lms-text-strong: #f3f4f6;
+    --lms-text-body: #d1d5db;     /* Teks deskripsi/body (#D1D5DB) */
+    --lms-text-muted: #9ca3af;
+    --lms-text-faint: #717d8f;
+    --lms-text-ghost: #717d8f;
 
-    /* Aksen untuk TEKS (background aksen tetap pakai --color-software-*). */
+    /* Aksen Teks & Tombol */
     --lms-accent-text: #39FF5A;
-    --lms-accent-2-text: #2dd4bf;
-    /* Latar tombol aksen (di mode gelap tetap neon). */
+    --lms-accent-2-text: #20C997;
+    --lms-accent-warm: #f59e0b;   /* Aksen hangat (Mindset & Wellness) */
     --lms-accent-bg: #39FF5A;
     --lms-accent-bg-hover: #2de54c;
+    --lms-accent-btn-text: #050505; /* Teks gelap pekat untuk kontras WCAG tinggi */
+
+    /* Token glow halaman (dark default; override ada di blok light) */
+    --lms-page-ambient: radial-gradient(
+      circle at center top,
+      rgba(57, 255, 90, 0.08) 0%,
+      rgba(32, 201, 151, 0.03) 45%,
+      transparent 75%
+    );
   }
 
   /* ---------- MODE TERANG ---------- */
   [data-theme="light"] {
     color-scheme: light;
 
-    --lms-bg: #f6f8f9;
-    --lms-bg-deep: #eef2f4;
+    --lms-bg: #f8fafc;
+    --lms-bg-deep: #f1f5f9;
     --lms-surface: #ffffff;
-    --lms-surface-2: #f3f6f8;
-    --lms-surface-3: #eaeff2;
-    --lms-surface-4: #f7fafb;
-    --lms-surface-5: #e3e9ed;
-    --lms-section: #eaf6f3;
-    --lms-card: #ffffff;
-    --lms-card-2: #e8f5f1;
+    --lms-surface-2: #f1f5f9;
+    --lms-surface-3: #e2e8f0;
+    --lms-surface-4: #ffffff;
 
-    --lms-border: #d7e0e5;
-    --lms-border-strong: #bcccd4;
-    --lms-border-soft: #a8bcc7;
+    --lms-border: #e2e8f0;
+    --lms-border-strong: #cbd5e1;
+    --lms-border-soft: #94a3b8;
 
-    --lms-text: #0f1f26;
-    --lms-text-strong: #1b2f38;
-    --lms-text-body: #24383f;
-    --lms-text-muted: #566a73;
-    --lms-text-faint: #6f848d;
-    --lms-text-ghost: #8ea2aa;
+    --lms-text: #0f172a;
+    --lms-text-strong: #1e293b;
+    --lms-text-body: #475569;
+    --lms-text-muted: #64748b;
+    --lms-text-faint: #64748b;
+    --lms-text-ghost: #64748b;
 
-    /* Hijau terang tidak terbaca di latar terang -> versi lebih pekat. */
-    --lms-accent-text: #067a45;
+    --lms-accent-text: #047857;
     --lms-accent-2-text: #0f766e;
-    --lms-accent-bg: #10a86b;
-    --lms-accent-bg-hover: #0d8b58;
+    --lms-accent-warm: #b45309;   /* Aksen hangat terbaca di latar terang (4.5:1) */
+    --lms-accent-bg: #10b981;
+    --lms-accent-bg-hover: #059669;
+    --lms-accent-btn-text: #ffffff;
+
+    /* Hijau terang tidak terbaca di latar terang (1.28:1 -> 5.24:1) */
+    --gradient-software-text: linear-gradient(135deg, #047857 0%, #0f766e 100%);
+
+    /* Tombol gradien light mode: emerald->teal, teks putih, glow lembut */
+    --gradient-software-button: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+    --shadow-software-glow: 0 10px 25px -5px rgba(16, 185, 129, 0.35);
+    --shadow-software-glow-hover: 0 14px 30px -4px rgba(16, 185, 129, 0.45);
+
+    --lms-team-bg: #f8fafc;
+    --lms-team-card: #ffffff;
+    --lms-team-card-bg: #ffffff;
+    --lms-team-card-strong: #ffffff;
+    --lms-team-border: #e2e8f0;
+    --lms-team-badge-bg: rgba(255, 255, 255, 0.95);
+    --lms-team-badge-border: #e2e8f0;
+    --lms-team-badge-color: #0f172a;
+    --lms-team-track: #e2e8f0;
+    --lms-team-dot: rgba(32, 201, 151, 0.08);
+    --lms-team-role: #047857;
+    --lms-team-label: #334155;
+    --lms-team-description: #475569;
+    --lms-team-photo-bg: #f1f5f9;
+    --lms-team-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --lms-hero-ambient: radial-gradient(
+      ellipse 80% 45% at 50% 62%,
+      rgba(16, 185, 129, 0.08) 0%,
+      transparent 100%
+    );
+
+    --lms-page-ambient: radial-gradient(
+      circle at center top,
+      rgba(16, 185, 129, 0.07) 0%,
+      rgba(32, 201, 151, 0.03) 45%,
+      transparent 75%
+    );
   }
 }
 
-/* Latar viewport ikut bertema (termasuk area overscroll di mobile). */
-html,
-body {
+/* 2. Pengaturan Dasar HTML, Body & Viewport */
+html, body {
+  font-family: var(--font-sans);
   background-color: var(--lms-bg);
   color: var(--lms-text);
+  min-height: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-software-tosca) var(--lms-surface-2);
 }
 
-/* Styling scrollbar agar lebih rapi saat membaca materi */
+::selection {
+  background-color: color-mix(in srgb, var(--lms-accent-text) 30%, transparent);
+  color: var(--lms-accent-text);
+}
+
+/* 3. Utility Khusus Identitas Divisi Software */
+
+/* A. Teks Judul Bergradien Hijau Khas */
+.text-gradient-software {
+  background: var(--gradient-software-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}
+
+/* B. Tombol Utama Bergradien Hijau Khas (Dengan Glow) */
+.btn-gradient-software {
+  background: var(--gradient-software-button);
+  color: var(--lms-accent-btn-text) !important;
+  font-weight: 800;
+  box-shadow: var(--shadow-software-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-gradient-software:hover {
+  background: var(--gradient-software-hover);
+  box-shadow: var(--shadow-software-glow-hover);
+  transform: translateY(-1px);
+}
+
+.btn-gradient-software:active {
+  transform: translateY(0);
+}
+
+/* C. Ambient Glow Hero (Menyebar Luas & Halus Tanpa Gumpalan) */
+.hero-ambient-glow {
+  background-image: var(--lms-hero-ambient);
+  pointer-events: none;
+}
+
+/* D. Bilah Progres Modul & Tim Bergradien */
+.progress-bar-software {
+  background: var(--gradient-software);
+}
+
+/* D2. Ambient Glow Halaman Jalur (Pilih Jalur Kelaz) */
+.page-ambient-glow {
+  background-image: var(--lms-page-ambient);
+}
+
+/* E. Section Tim: grid halus, kartu, badge, dan progress track */
+.team-grid-pattern {
+  background-color: var(--lms-team-bg);
+  background-image: radial-gradient(var(--lms-team-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.member-card {
+  background: var(--lms-team-card-bg);
+  border: 1px solid var(--lms-team-border);
+  box-shadow: var(--lms-team-shadow);
+  backdrop-filter: blur(4px);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.member-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--color-software-tosca) 45%, transparent);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.8), 0 0 20px color-mix(in srgb, var(--color-software-tosca) 15%, transparent);
+}
+
+.team-badge {
+  background-color: var(--lms-team-badge-bg);
+  border: 1px solid var(--lms-team-badge-border);
+  color: var(--lms-team-badge-color);
+}
+
+.team-photo-fade {
+  background-image: linear-gradient(to top, var(--lms-team-card), color-mix(in srgb, var(--lms-team-card) 60%, transparent), transparent);
+}
+
+.team-track {
+  background-color: var(--lms-team-track);
+}
+
+/* 4. Custom Scrollbar WebKit */
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--lms-surface-2);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--color-software-tosca);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-software-teal);
 }
 
-/* Transisi halus saat tema diganti */
-html,
-body,
-body * {
+/* 5. Transisi Tema Halus */
+html, body, header, nav, main, section, footer, div[class*="surface"], button {
   transition-property: background-color, border-color, color;
   transition-duration: 200ms;
   transition-timing-function: ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html,
-  body,
-  body * {
-    transition: none;
+  *, *::before, *::after {
+    transition: none !important;
   }
 }

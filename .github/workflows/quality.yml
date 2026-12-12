@@ -29,4 +29,7 @@ jobs:
       - name: aislop (quality gate)
         uses: scanaislop/aislop@v1
         with:
-          version: latest
+          # Samakan dengan devDependency aislop (^0.18.1) supaya CI dan lokal
+          # pakai engine yang identik. `latest` pernah membawa 0.24.0 yang
+          # menambah engine security (npm audit) dan memblok PR lama.
+          version: '0.18.1'

@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaYoutube, FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa';
+import { FiArrowRight } from 'react-icons/fi';
 import useDataLoader from '../hooks/useDataLoader';
 import ThemeToggle from '../components/ThemeToggle';
 
@@ -8,111 +8,125 @@ import ThemeToggle from '../components/ThemeToggle';
 const TAHUN_INI = new Date().getFullYear();
 
 const LandingPage = () => {
-  const [mounted, setMounted] = useState(false);
-
   const { data: mentorsData } = useDataLoader('mentors');
   const mentors = mentorsData ?? [];
-
-  useEffect(() => {
-    const timer = setTimeout(() => setMounted(true), 100);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <div className="min-h-screen bg-[var(--lms-bg)] text-[var(--lms-text)] font-sans flex flex-col overflow-x-hidden">
 
       {/* --- NAVBAR --- */}
-      <nav className="w-full p-6 flex justify-between items-center relative z-20">
-        <div className="flex items-center gap-4">
-          <img src="/software.png" alt="Logo Divisi" className="h-12 w-auto object-contain" />
-          <div>
-            <h2 className="font-extrabold text-xl tracking-wide text-[var(--lms-text)]">OXIGEN</h2>
-            <p className="text-xs text-[var(--lms-accent-2-text)] font-medium tracking-widest uppercase">Divisi Software</p>
+      <header className="relative z-20 flex w-full items-center justify-between px-6 py-5 md:px-10 md:py-6">
+        <Link
+          to="/"
+          aria-label="OXIGEN Divisi Software Home"
+          className="flex items-center gap-3.5 rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lms-accent-text)]"
+        >
+          <img src="/software.png" alt="Logo Divisi" className="h-9 w-auto object-contain" />
+          <div className="flex flex-col leading-none">
+            <span className="text-lg font-extrabold tracking-wide text-[var(--lms-text)]">OXIGEN</span>
+            <span className="mt-1 text-[10px] font-bold tracking-[0.14em] text-[var(--lms-accent-text)]">DIVISI SOFTWARE</span>
           </div>
-        </div>
+        </Link>
         <ThemeToggle />
-      </nav>
+      </header>
 
       {/* --- HERO SECTION --- */}
-      <main className="flex-grow flex flex-col items-center justify-center px-6 py-20 relative text-center">
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--color-software-teal)] rounded-full mix-blend-screen filter blur-[150px] opacity-20 pointer-events-none"></div>
+      <main className="relative flex min-h-[calc(100svh-var(--lms-header-height))] flex-grow flex-col items-center justify-center overflow-hidden px-6 py-12 text-center md:py-20">
+        <div
+          aria-hidden="true"
+          className="hero-ambient-glow pointer-events-none absolute inset-0 z-0"
+        />
+        <section className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center">
+          <h1 className="mb-6 text-balance text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl lg:text-[64px]">
+            <span className="block text-[var(--lms-text)]">Tingkatkan Skill Web-mu</span>
+            <span className="mt-1 block text-gradient-software">Secara Terstruktur</span>
+          </h1>
 
-        <h1 className="text-5xl md:text-7xl font-black mb-6 leading-tight relative z-10">
-          Tingkatkan <br className="md:hidden" /> Skill Web-mu <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--lms-accent-text)] to-[var(--lms-accent-2-text)]">
-            Secara Terstruktur
-          </span>
-        </h1>
+          <p className="mb-10 mt-6 max-w-2xl text-balance text-base font-normal leading-relaxed text-[var(--lms-text-body)] sm:text-lg">
+            Media pembelajaran interaktif khusus untuk anggota Divisi Software Universitas Teknologi Bandung. Pelatihan untuk membantu kalian di acara OXIGEN GALAXY!
+          </p>
 
-        <p className="text-lg md:text-xl text-[var(--lms-text-muted)] mb-12 max-w-2xl relative z-10">
-          Media pembelajaran interaktif khusus untuk anggota Divisi Software Universitas Teknologi Bandung. Pelatihan untuk membantu kalian di acara OXIGEN GALAXY!
-        </p>
-
-        <Link
-          to="/materi"
-          className="relative z-10 inline-flex items-center justify-center px-10 py-4 bg-[var(--color-software-tosca)] text-black font-extrabold text-lg rounded-full hover:bg-[var(--lms-accent-bg-hover)] transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(32,201,151,0.4)]"
-        >
-          Masuk ke Ruang Kelaz 🚀
-        </Link>
+          <Link
+            to="/materi"
+            className="btn-gradient-software inline-flex items-center justify-center gap-3 rounded-full px-9 py-4 text-base font-extrabold tracking-tight"
+          >
+            <span>Masuk ke Ruang Belajar</span>
+            <FiArrowRight size={18} />
+          </Link>
+        </section>
       </main>
 
       {/* --- SECTION TIM SOFTWARE --- */}
-      <section className="py-24 bg-[var(--lms-section)] relative border-t border-[var(--lms-border)]">
-        <div className="max-w-6xl mx-auto px-6 text-center relative z-10">
-          <h2 className="text-3xl md:text-4xl font-black text-[var(--lms-text)] mb-4">
-            Di Balik Layar <span className="text-[var(--lms-accent-2-text)]">Divisi Software</span>
-          </h2>
-          <p className="text-[var(--lms-text-muted)] font-medium mb-12 max-w-2xl mx-auto leading-relaxed">
-            Kenalan dengan tim pengurus periode 2025-2026 yang menyusun kurikulum pembelajaran ini. Mau farming aura dulu YGY
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+      <section className="team-grid-pattern relative py-20">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <h2 className="text-balance text-3xl font-bold leading-snug tracking-tight text-[var(--lms-text)] sm:text-4xl md:text-[42px]">
+              Di Balik Layar <span className="text-gradient-software">Divisi Software</span>
+            </h2>
+            <p className="mt-3 text-balance text-sm font-normal leading-relaxed text-[var(--lms-team-description)] md:text-[15px]">
+              Kenalan dengan tim pengurus periode 2025-2026 yang menyusun kurikulum pembelajaran ini. Mau farming aura dulu YGY
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 lg:gap-8" aria-label="Anggota Divisi Software">
             {mentors.map((mentor) => (
-              <div
+              <article
                 key={mentor.id}
-                className="bg-[var(--lms-card)] rounded-2xl overflow-hidden relative group transform md:hover:-translate-y-3 transition-all duration-500 border border-[var(--lms-border)] hover:border-[var(--color-software-tosca)] flex flex-col shadow-lg"
+                className="member-card flex flex-col overflow-hidden rounded-2xl"
               >
-
-                <div className="hidden md:block absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--color-software-teal)] to-[var(--color-software-bright)] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
-
-                <div className="relative h-80 md:h-64 overflow-hidden bg-[var(--lms-card-2)]">
-                  <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-sm px-3 py-1 rounded text-xs font-bold text-[var(--lms-text-strong)] z-10 border border-[var(--lms-border-strong)]">
-                    {mentor.tag}
-                  </div>
-
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--lms-team-photo-bg)]">
                   <img
                     src={mentor.image}
                     alt={mentor.name}
-                    className="w-full h-full object-cover object-top md:transition-transform md:duration-700 md:group-hover:scale-110"
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top"
                   />
-                  <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-[var(--lms-card)] to-transparent"></div>
+                  <div className="absolute left-3.5 top-3.5">
+                    <span className="team-badge inline-flex items-center rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider">
+                      {mentor.tag}
+                    </span>
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="team-photo-fade pointer-events-none absolute inset-x-0 bottom-0 h-16"
+                  />
                 </div>
 
-                <div className="p-6 text-left flex-grow flex flex-col justify-between">
-                  <div className="mb-6">
-                    <h3 className="text-2xl font-bold text-[var(--lms-text)] mb-1 md:group-hover:text-[var(--lms-accent-text)] transition-colors">{mentor.name}</h3>
-                    <p className="text-[var(--lms-text-faint)] text-xs font-bold tracking-widest uppercase">{mentor.subtitle}</p>
+                <div className="flex flex-1 flex-col justify-between p-6">
+                  <div className="mb-5">
+                    <h3 className="text-xl font-bold leading-snug tracking-normal text-[var(--lms-text)]">
+                      {mentor.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-semibold uppercase tracking-widest text-[var(--lms-team-role)]">
+                      {mentor.subtitle}
+                    </p>
                   </div>
 
-                  <div className="space-y-3">
-                    {mentor.stats.map((stat, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-xs">
-                        <span className="text-[var(--lms-text-muted)] w-24">{stat.label}</span>
-                        <div className="flex-grow mx-3 h-1.5 bg-[var(--lms-card-2)] rounded-full overflow-hidden relative">
-                          <div
-                            className="absolute top-0 left-0 h-full bg-gradient-to-r from-[var(--color-software-teal)] to-[var(--color-software-bright)] rounded-full transition-all duration-1000 ease-out"
-                            style={{
-                              width: mounted ? `${stat.value}%` : '0%',
-                              transitionDelay: `${idx * 200}ms`
-                            }}
-                          ></div>
+                  <div className="space-y-4">
+                    {mentor.stats.map((stat) => (
+                      <div key={stat.label}>
+                        <div className="mb-1.5 flex items-center justify-between text-xs">
+                          <span className="font-medium text-[var(--lms-team-label)]">{stat.label}</span>
+                          <span className="font-bold text-[var(--lms-text)]">{stat.value}</span>
                         </div>
-                        <span className="text-[var(--lms-text)] font-bold w-6 text-right">{stat.value}</span>
+                        <div
+                          className="team-track h-2 w-full overflow-hidden rounded-full"
+                          role="progressbar"
+                          aria-valuenow={stat.value}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={stat.label}
+                        >
+                          <div
+                            className="progress-bar-software h-full rounded-full"
+                            style={{ width: `${stat.value}%` }}
+                          />
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
-
-              </div>
+              </article>
             ))}
           </div>
         </div>

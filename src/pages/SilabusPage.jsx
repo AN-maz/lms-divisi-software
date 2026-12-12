@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { FiChevronDown, FiChevronUp, FiCheckCircle, FiBookOpen, FiArrowLeft } from 'react-icons/fi';
+import { FiChevronDown, FiChevronUp, FiCheckCircle, FiBookOpen, FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import useProgressStore from '../store/useProgressStore';
 import useDataLoader from '../hooks/useDataLoader';
 import { getTrack, getTracks, findModuleContext } from '../services/dataService';
 import ThemeToggle from '../components/ThemeToggle';
+
+const TAHUN_INI = new Date().getFullYear();
 
 const SilabusPage = () => {
   const { track: slugTrack } = useParams();
@@ -91,25 +93,34 @@ const SilabusPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--lms-bg)] p-4 md:p-8 text-[var(--lms-text)] font-sans flex flex-col">
-      <div className="max-w-4xl mx-auto w-full flex-grow">
-        <div className="flex items-center justify-between mb-8">
-          <Link
-            to="/materi"
-            className="inline-flex items-center gap-2 text-[var(--lms-text-muted)] hover:text-[var(--lms-text)] font-bold transition-colors text-sm"
-          >
-            <FiArrowLeft /> Pilih Jalur Kelaz
-          </Link>
-          <ThemeToggle />
-        </div>
+    <div className="min-h-screen bg-[var(--lms-bg)] text-[var(--lms-text)] font-sans flex flex-col justify-between">
+      <header className="w-full px-6 py-5 max-w-7xl mx-auto flex items-center justify-between">
+        <Link
+          to="/materi"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--lms-text-body)] hover:text-[var(--lms-accent-text)] transition-colors py-1.5 px-1 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lms-accent-text)]"
+        >
+          <FiArrowLeft className="w-4 h-4" />
+          <span>Pilih Jalur Kelaz</span>
+        </Link>
+        <ThemeToggle />
+      </header>
 
-        <h1 className="text-4xl font-black mb-2 text-center text-transparent bg-clip-text bg-gradient-to-r from-[var(--lms-accent-text)] to-[var(--lms-accent-2-text)]">
-          {track.nama}
-        </h1>
-        <p className="text-center mb-8 text-[var(--lms-text-muted)]">{track.tagline}</p>
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-16 flex flex-col items-center">
+        {/* Header Jalur */}
+        <section className="text-center max-w-2xl mx-auto mb-8">
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-gradient-software">
+            {track.nama}
+          </h1>
+          <p className="mt-3.5 text-sm md:text-base text-[var(--lms-text-muted)] font-normal leading-relaxed">
+            {track.tagline}
+          </p>
+        </section>
 
-        {/* Tab Switcher Antar Jalur Belajar (Main Quest & AI Quest) */}
-        <div className="flex justify-center items-center gap-3 mb-10 flex-wrap">
+        {/* Tab Switcher Antar Jalur Belajar */}
+        <nav
+          aria-label="Quest Types"
+          className="flex items-center justify-center gap-2 sm:gap-3 mb-10 w-full flex-wrap"
+        >
           {getTracks(kurikulum)
             .filter((t) => t.slug !== 'side-quest')
             .map((t) => {
@@ -118,17 +129,18 @@ const SilabusPage = () => {
                 <Link
                   key={t.slug}
                   to={`/materi/${t.slug}`}
-                  className={`px-5 py-2.5 rounded-full font-bold text-xs md:text-sm transition-all cursor-pointer ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`rounded-full px-5 py-2 text-sm transition-all transform ${
                     isActive
-                      ? 'bg-[var(--lms-accent-bg)] text-black shadow-[0_0_15px_rgba(57,255,90,0.35)] scale-105'
-                      : 'bg-[var(--lms-surface)] text-[var(--lms-text-muted)] hover:text-[var(--lms-text)] border border-[var(--lms-border)] hover:border-[var(--lms-border-strong)]'
+                      ? 'btn-gradient-software font-extrabold hover:scale-[1.02] active:scale-[0.98]'
+                      : 'font-medium bg-[var(--lms-surface)] text-[var(--lms-text-muted)] border border-[var(--lms-border)] hover:text-[var(--lms-text)] hover:border-[var(--lms-accent-text)]/40'
                   }`}
                 >
                   {t.nama}
                 </Link>
               );
             })}
-        </div>
+        </nav>
 
         {silabus.length === 0 && (
           <div className="max-w-md mx-auto text-center bg-[var(--lms-surface)] p-10 rounded-3xl border border-[var(--lms-border)]">
@@ -142,92 +154,107 @@ const SilabusPage = () => {
         )}
 
         {/* List Kelompok Pertemuan */}
-        <div className="space-y-6 min-h-[400px]">
+        <section className="w-full space-y-4 max-w-[800px] min-h-[400px]">
           {currentPertemuan.map((group) => {
             const isExpanded = openSections[group.pertemuan] ?? group.pertemuan === pertemuanAwal;
-            
+
             // Hitung total modul yang selesai di dalam pertemuan ini
-            const completedCount = group.modules.filter(m => completedModules.includes(m.id)).length;
+            const completedCount = group.modules.filter((m) => completedModules.includes(m.id)).length;
             const isAllGroupCompleted = completedCount === group.modules.length;
 
             return (
-              <div 
+              <article
                 key={group.pertemuan}
-                className="rounded-2xl border border-[var(--lms-border)] bg-[var(--lms-surface)] overflow-hidden shadow-xl transition-all"
+                className="bg-[var(--lms-surface)] border border-[var(--lms-border)] rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden transition-all duration-200"
               >
-                {/* BAR BARIS UTAMA (HEADER PERTEMUAN) */}
                 <button
                   onClick={() => toggleSection(group.pertemuan)}
-                  className="w-full p-6 text-left flex justify-between items-center gap-4 bg-[var(--lms-surface-2)] hover:bg-[var(--lms-surface-5)] transition-colors"
+                  aria-expanded={isExpanded}
+                  className="w-full text-left flex justify-between items-start cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lms-accent-text)]"
                 >
-                  <div>
-                    <div className="flex items-center gap-3 mb-1">
-                      <h2 className="text-xl md:text-2xl font-black text-[var(--lms-text)]">
+                  <div className="pr-3">
+                    <div className="flex items-center gap-3">
+                      <h2 className="text-lg md:text-xl font-bold text-[var(--lms-text)] tracking-wide">
                         {group.title}
                       </h2>
                       {isAllGroupCompleted && (
                         <FiCheckCircle className="text-[var(--lms-accent-text)] flex-shrink-0" size={20} />
                       )}
                     </div>
-                    <p className="text-sm text-[var(--lms-text-muted)] leading-relaxed max-w-2xl hidden sm:block">
+                    <p
+                      className={`text-xs md:text-sm text-[var(--lms-text-muted)] mt-1 leading-normal ${
+                        isExpanded ? '' : 'line-clamp-1'
+                      }`}
+                    >
                       {group.description}
                     </p>
-                    <div className="text-xs font-bold text-[var(--lms-accent-2-text)] mt-2 tracking-wide uppercase">
-                      Progres: {completedCount} dari {group.modules.length} Modul Selesai
-                    </div>
+                    {isExpanded && (
+                      <div className="flex items-center gap-2 mt-3.5">
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--lms-accent-2-text)] animate-pulse"></span>
+                        <span className="text-xs font-bold text-[var(--lms-accent-2-text)] tracking-wider uppercase">
+                          Progres: {completedCount} dari {group.modules.length} Modul Selesai
+                        </span>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Ikon Panah Dropdown */}
-                  <div className="w-10 h-10 rounded-full bg-[var(--lms-surface-3)] flex items-center justify-center text-[var(--lms-text-muted)] border border-[var(--lms-border)]">
-                    {isExpanded ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
-                  </div>
+                  <span className="w-8 h-8 rounded-full bg-[var(--lms-surface-3)] border border-[var(--lms-border)] flex-shrink-0 flex items-center justify-center text-[var(--lms-text-muted)]">
+                    {isExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+                  </span>
                 </button>
 
-                {/* ISI DROPDOWN (DAFTAR MODUL) */}
+                {/* Isi dropdown (daftar modul) */}
                 {isExpanded && (
-                  <div className="border-t border-[var(--lms-border)]/60 60 bg-[var(--lms-surface-4)] p-4 md:p-6 space-y-3">
+                  <div className="mt-5 space-y-3">
                     {group.modules.map((materi) => {
                       const isCompleted = completedModules.includes(materi.id);
 
                       return (
-                        <div 
+                        <div
                           key={materi.id}
-                          className="p-4 rounded-xl border border-[var(--lms-border)] bg-[var(--lms-surface)] hover:border-[var(--color-software-teal)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-all"
+                          className="bg-[var(--lms-surface-2)] border border-[var(--lms-border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[var(--lms-border-strong)] transition-all"
                         >
-                          <div className="flex items-center gap-3">
-                            <FiBookOpen className={isCompleted ? "text-[var(--lms-accent-text)]" : "text-[var(--lms-text-ghost)]"} size={18} />
-                            <span className={`font-semibold text-sm md:text-base ${isCompleted ? 'text-[var(--lms-text-muted)]' : 'text-[var(--lms-text-strong)]'}`}>
+                          <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                            <div className="w-8 h-8 rounded-lg bg-[var(--lms-surface-3)] border border-[var(--lms-border)] flex items-center justify-center text-[var(--lms-text-muted)] flex-shrink-0">
+                              <FiBookOpen size={16} className={isCompleted ? 'text-[var(--lms-accent-text)]' : ''} />
+                            </div>
+                            <span
+                              className={`text-[15px] font-semibold tracking-normal min-w-0 ${
+                                isCompleted ? 'text-[var(--lms-text-muted)]' : 'text-[var(--lms-text)]'
+                              }`}
+                            >
                               {materi.title}
                             </span>
                           </div>
 
                           <Link
                             to={`/materi/${track.slug}/${materi.id}`}
-                            className={`px-5 py-2 text-xs font-bold rounded-lg transition-all w-full sm:w-auto text-center ${
+                            className={`w-full sm:w-auto flex-shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-bold text-sm transition-all duration-200 ${
                               isCompleted
-                                ? 'bg-[var(--lms-surface-3)] text-[var(--lms-text-muted)] hover:bg-[var(--lms-surface-3)] border border-[var(--lms-border-strong)]'
-                                : 'bg-[var(--color-software-tosca)] text-black hover:bg-[var(--lms-accent-bg)]'
+                                ? 'bg-[var(--lms-surface-3)] text-[var(--lms-text-muted)] border border-[var(--lms-border-strong)] hover:text-[var(--lms-text)]'
+                                : 'btn-gradient-software'
                             }`}
                           >
-                            {isCompleted ? 'Baca Ulang' : 'Mulai Belajar'}
+                            <span>{isCompleted ? 'Baca Ulang' : 'Mulai Belajar'}</span>
+                            {!isCompleted && <FiArrowRight size={14} />}
                           </Link>
                         </div>
                       );
                     })}
                   </div>
                 )}
-              </div>
+              </article>
             );
           })}
-        </div>
+        </section>
 
-        {/* PAGINATION KONTROL */}
+        {/* Pagination Kontrol */}
         {totalPages > 1 && (
-          <div className="mt-12 pt-8 border-t border-[var(--lms-border)] flex flex-col sm:flex-row justify-between items-center gap-4">
-            <button 
+          <div className="mt-12 pt-8 border-t border-[var(--lms-border)] flex flex-col sm:flex-row justify-between items-center gap-4 w-full max-w-[800px]">
+            <button
               onClick={() => paginate(currentPage - 1)}
               disabled={currentPage === 1}
-              className="px-6 py-2.5 bg-[var(--lms-surface)] text-[var(--lms-text)] rounded-lg font-bold border border-[var(--lms-border-strong)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--lms-surface-3)] w-full sm:w-auto transition-colors"
+              className="px-5 py-2.5 bg-[var(--lms-surface)] text-[var(--lms-text)] rounded-full font-bold text-sm border border-[var(--lms-border-strong)] hover:border-[var(--lms-accent-text)]/40 disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto transition-all"
             >
               ← Sebelumnya
             </button>
@@ -237,10 +264,10 @@ const SilabusPage = () => {
                 <button
                   key={i + 1}
                   onClick={() => paginate(i + 1)}
-                  className={`w-10 h-10 rounded-lg font-bold transition-colors ${
+                  className={`w-9 h-9 rounded-full font-bold text-sm transition-all ${
                     currentPage === i + 1
-                      ? 'bg-[var(--color-software-tosca)] text-black'
-                      : 'bg-[var(--lms-surface)] text-[var(--lms-text-muted)] border border-[var(--lms-border-strong)] hover:bg-[var(--lms-surface-3)] hover:text-[var(--lms-text)]'
+                      ? 'bg-gradient-to-r from-[var(--color-software-bright)] to-[var(--color-software-tosca)] text-black'
+                      : 'bg-[var(--lms-surface)] text-[var(--lms-text-muted)] border border-[var(--lms-border-strong)] hover:text-[var(--lms-text)]'
                   }`}
                 >
                   {i + 1}
@@ -248,17 +275,22 @@ const SilabusPage = () => {
               ))}
             </div>
 
-            <button 
+            <button
               onClick={() => paginate(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="px-6 py-2.5 bg-[var(--lms-surface)] text-[var(--lms-text)] rounded-lg font-bold border border-[var(--lms-border-strong)] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--lms-surface-3)] w-full sm:w-auto transition-colors"
+              className="px-5 py-2.5 bg-[var(--lms-surface)] text-[var(--lms-text)] rounded-full font-bold text-sm border border-[var(--lms-border-strong)] hover:border-[var(--lms-accent-text)]/40 disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto transition-all"
             >
               Selanjutnya →
             </button>
           </div>
         )}
+      </main>
 
-      </div>
+      <footer className="w-full text-center py-10 border-t border-[var(--lms-border)]">
+        <p className="text-xs text-[var(--lms-text-muted)] font-medium tracking-wider">
+          © {TAHUN_INI} OXIGEN DIVISI SOFTWARE. All rights reserved.
+        </p>
+      </footer>
     </div>
   );
 };

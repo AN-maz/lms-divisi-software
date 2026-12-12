@@ -175,7 +175,8 @@
             }
           ]
         }
-      ]
+      ],
+      "unggulan": false
     },
     {
       "slug": "side-quest",
@@ -207,7 +208,8 @@
             }
           ]
         }
-      ]
+      ],
+      "unggulan": false
     },
     {
       "slug": "ai-quest",
@@ -259,7 +261,8 @@
             }
           ]
         }
-      ]
+      ],
+      "unggulan": true
     }
   ]
 }

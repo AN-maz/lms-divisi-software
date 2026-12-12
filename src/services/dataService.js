@@ -62,13 +62,6 @@ export const getTracks = (kurikulum) => kurikulum?.tracks ?? [];
 export const getTrack = (kurikulum, slugTrack) =>
   getTracks(kurikulum).find((t) => t.slug === slugTrack) ?? null;
 
-export const extractAllModules = (kurikulum) => {
-  if (!kurikulum?.tracks) return [];
-  return kurikulum.tracks.flatMap((track) =>
-    (track.pertemuan ?? []).flatMap((grup) => grup.modules ?? [])
-  );
-};
-
 // Mencari modul lintas track. Mengembalikan modul beserta track induknya
 // supaya tautan bisa dibentuk ulang tanpa perlu tahu track dari URL.
 export const findModuleContext = (kurikulum, moduleId) => {
@@ -93,7 +86,3 @@ export const countCompleted = (track, completedModules) => {
 
 export const countModules = (track) =>
   (track?.pertemuan ?? []).flatMap((grup) => grup.modules ?? []).length;
-
-export const clearDataCache = () => {
-  dataCache.clear();
-};

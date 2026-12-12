@@ -66,7 +66,7 @@ const QuizPage = () => {
       <div className="max-w-xl text-center bg-[var(--lms-surface)] p-10 rounded-3xl border border-[var(--lms-border)] shadow-2xl">
         <h1 className="text-3xl font-black text-[var(--lms-accent-2-text)] mb-4">Modul Eksplorasi Bebas</h1>
         <p className="text-[var(--lms-text-muted)] mb-8">Knowledge Check tidak tersedia untuk modul ini. Anda dapat langsung memvalidasi progres Anda.</p>
-        <button onClick={() => { markAsCompleted(parseInt(id)); navigate('/materi'); }} className="w-full py-4 bg-[var(--lms-accent-bg)] text-black font-black rounded-xl">Konfirmasi Kelulusan</button>
+        <button onClick={() => { markAsCompleted(parseInt(id)); navigate('/materi'); }} className="btn-gradient-software w-full py-4 rounded-xl">Konfirmasi Kelulusan</button>
       </div>
     </LayarPenuh>
   );
@@ -76,7 +76,7 @@ const QuizPage = () => {
       <div className="max-w-xl text-center bg-[var(--lms-surface)] p-10 rounded-3xl border border-[var(--lms-border)] shadow-2xl">
         <h1 className="text-3xl font-black text-red-400 mb-4">Gagal Memuat Kuis</h1>
         <p className="text-[var(--lms-text-muted)] mb-8">{error.message}</p>
-        <button onClick={() => navigate('/materi')} className="w-full py-4 bg-[var(--lms-accent-bg)] text-black font-black rounded-xl">Kembali ke Peta Belajar</button>
+        <button onClick={() => navigate('/materi')} className="btn-gradient-software w-full py-4 rounded-xl">Kembali ke Peta Belajar</button>
       </div>
     </LayarPenuh>
   );
@@ -99,7 +99,7 @@ const QuizPage = () => {
                     <p className="text-2xl font-black text-red-400">{result.wrong}</p>
                 </div>
             </div>
-            <button onClick={() => navigate(backTo)} className="w-full py-4 bg-[var(--color-software-tosca)] text-black font-black rounded-xl shadow-lg">Kembali ke Hub Modul</button>
+            <button onClick={() => navigate(backTo)} className="btn-gradient-software w-full py-4 rounded-xl">Kembali ke Hub Modul</button>
          </div>
       </LayarPenuh>
     );
@@ -117,7 +117,7 @@ const QuizPage = () => {
           <Link to={backTo} className="text-[var(--lms-text-faint)] hover:text-[var(--lms-text)] transition-colors flex items-center gap-2 font-bold text-sm">
             <FiArrowLeft /> Mission Hub
           </Link>
-          <ThemeToggle variant="pill" />
+          <ThemeToggle />
         </div>
         
         <div className="mb-6">
@@ -212,14 +212,14 @@ const QuizPage = () => {
                 <button 
                     onClick={handleSubmit}
                     disabled={Object.keys(selectedAnswers).length < questions.length}
-                    className="px-10 py-3 bg-[var(--lms-accent-bg)] text-black font-black rounded-xl shadow-[0_0_20px_rgba(57,255,90,0.3)] disabled:opacity-30 flex items-center gap-2"
+                    className="btn-gradient-software px-10 py-3 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2"
                 >
                     Submit <FiCheck />
                 </button>
             ) : (
                 <button 
                     onClick={() => setCurrentQuestionIndex(prev => prev + 1)}
-                    className="px-10 py-3 bg-[var(--color-software-tosca)] text-black font-black rounded-xl hover:bg-[var(--lms-accent-bg)] transition-all flex items-center gap-2"
+                    className="btn-gradient-software px-10 py-3 rounded-xl flex items-center gap-2"
                 >
                     Next <FiChevronRight />
                 </button>

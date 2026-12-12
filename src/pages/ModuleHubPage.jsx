@@ -1,9 +1,10 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { FiBookOpen, FiCheckSquare, FiArrowLeft, FiActivity } from 'react-icons/fi';
+import { FiArrowLeft, FiArrowRight, FiCheckCircle } from 'react-icons/fi';
 import useProgressStore from '../store/useProgressStore';
 import useDataLoader from '../hooks/useDataLoader';
 import { findModuleContext, getTrack } from '../services/dataService';
 import ThemeToggle from '../components/ThemeToggle';
+import { BookRibbonIcon, ChecklistIcon, PsikologisIcon } from '../components/ModuleCardIcons';
 
 const ModuleHubPage = () => {
     const { track: slugTrack, id } = useParams();
@@ -49,106 +50,109 @@ const ModuleHubPage = () => {
         </div>
     );
 
-    return (
-        <div className="min-h-screen bg-[var(--lms-bg)] text-[var(--lms-text)] font-sans flex flex-col p-6 md:p-12">
-            <div className="max-w-4xl mx-auto w-full">
+    // Tiga aksi modul. Aksen per kartu dari token tema (termasuk --lms-accent-warm)
+    // supaya konsisten dan tetap terbaca di mode terang.
+    const kartu = [
+        {
+            key: 'eksplorasi',
+            ikon: BookRibbonIcon,
+            to: `/eksplorasi/${id}`,
+            badge: 'Materi Inti • ~10 mnt',
+            judul: 'Eksplorasi Konsep',
+            deskripsi: 'Pelajari teori dasar, baca dokumentasi, dan pahami studi kasus dari materi ini secara terstruktur.',
+            cta: 'Mulai Membaca',
+            aksen: 'var(--lms-accent-text)',
+        },
+        {
+            key: 'kuis',
+            ikon: ChecklistIcon,
+            to: `/kuis/${id}`,
+            badge: 'Evaluasi • Min. Skor 70%',
+            judul: 'Knowledge Check',
+            deskripsi: 'Uji pemahamanmu dari Eksplorasi Konsep. Dapatkan skor minimal 70% untuk menyelesaikan modul ini!',
+            cta: 'Mulai Evaluasi',
+            aksen: 'var(--lms-accent-2-text)',
+        },
+        {
+            key: 'debug',
+            ikon: PsikologisIcon,
+            to: `/eksplorasi/${id}?view=debug`,
+            badge: 'Mindset & Wellness',
+            judul: 'Debugging Jiwa',
+            deskripsi: 'Bukan tentang motivasi sesaat, tetapi tentang bertumbuh setiap hari.',
+            cta: 'Perkuat Mental',
+            aksen: 'var(--lms-accent-warm)',
+        },
+    ];
 
-                {/* Tombol Back ke daftar pertemuan track ini */}
-                <div className="flex items-center justify-between mb-10">
+    return (
+        <div className="relative min-h-screen bg-[var(--lms-bg)] text-[var(--lms-text)] font-sans flex flex-col overflow-x-hidden">
+            {/* Glow ambient, konsisten dengan halaman jalur */}
+            <div
+                aria-hidden="true"
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] max-w-[120%] h-[380px] pointer-events-none z-0 page-ambient-glow"
+            />
+
+            <div className="relative z-10 max-w-5xl mx-auto w-full px-5 sm:px-6 py-6 md:py-10">
+                {/* Top bar */}
+                <div className="flex items-center justify-between mb-10 md:mb-14">
                     <button
                         onClick={() => navigate(`/materi/${track.slug}`)}
-                        className="flex items-center gap-2 text-[var(--lms-text-muted)] hover:text-[var(--lms-text)] transition-colors font-bold text-sm"
+                        className="group inline-flex items-center gap-2 text-sm font-medium text-[var(--lms-text-muted)] hover:text-[var(--lms-accent-text)] transition-colors duration-200 rounded-lg px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lms-accent-text)]"
                     >
-                        <FiArrowLeft /> {track.nama}
+                        <FiArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                        <span>Kembali ke {track.nama}</span>
                     </button>
                     <ThemeToggle />
                 </div>
 
-                {/* Header Modul */}
-                <div className="mb-12 border-b border-[var(--lms-border)] pb-8">
-                    <p className="text-[var(--lms-accent-2-text)] font-bold tracking-widest uppercase text-xs mb-2">
-                        Control Hub
-                    </p>
-                    <h1 className="text-3xl md:text-5xl font-black text-[var(--lms-text)] mb-4">
+                {/* Header modul (gradien + subtitle, konsisten dengan halaman jalur) */}
+                <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
+                    <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-gradient-software">
                         {moduleData.title}
                     </h1>
+                    <p className="mt-3.5 text-sm md:text-base text-[var(--lms-text-muted)] leading-relaxed">
+                        Pusat aktivitas pembelajaran modul: pelajari materi, uji pemahaman, dan bangun konsistensi belajar setiap saat.
+                    </p>
                     {isCompleted && (
-                        <span className="inline-block px-4 py-1.5 bg-[var(--lms-card-2)] text-[var(--lms-accent-2-text)] text-xs rounded border border-[var(--color-software-teal)] font-bold tracking-wider uppercase">
-                            ✓ Modul Selesai
+                        <span className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase text-[var(--lms-accent-text)] border border-[color-mix(in_srgb,var(--lms-accent-text)_40%,transparent)] bg-[color-mix(in_srgb,var(--lms-accent-text)_12%,transparent)]">
+                            <FiCheckCircle size={14} />
+                            Modul Selesai
                         </span>
                     )}
                 </div>
 
-                {/* Pilihan Aksi (Cards) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Pilihan aksi modul */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 items-stretch">
+                    {kartu.map((c) => {
+                        const Ikon = c.ikon;
+                        return (
+                            <Link
+                                key={c.key}
+                                to={c.to}
+                                style={{ '--hub-accent': c.aksen }}
+                                className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--lms-border)] bg-[var(--lms-surface)] p-6 shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-[color-mix(in_srgb,var(--hub-accent)_45%,transparent)] sm:p-7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hub-accent)]"
+                            >
+                                <span className="pointer-events-none absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-transparent via-[color-mix(in_srgb,var(--hub-accent)_55%,transparent)] to-transparent" />
 
-                    {/* Card 1: Eksplorasi Konsep */}
-                    <Link
-                        to={`/eksplorasi/${id}`}
-                        className="group bg-[var(--lms-surface)] border border-[var(--lms-border)] hover:border-[var(--color-software-teal)] rounded-2xl p-8 transition-all hover:-translate-y-2 shadow-lg flex flex-col items-start relative overflow-hidden"
-                    >
-                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--lms-border-strong)] to-[var(--lms-border-soft)] group-hover:from-[var(--color-software-teal)] group-hover:to-[var(--color-software-bright)] transition-all"></div>
+                                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--lms-border)] bg-[color-mix(in_srgb,var(--hub-accent)_10%,transparent)] transition-colors duration-200 group-hover:bg-[color-mix(in_srgb,var(--hub-accent)_20%,transparent)]">
+                                    <Ikon className="h-[22px] w-[22px] text-[var(--hub-accent)]" />
+                                </div>
 
-                        <div className="w-14 h-14 rounded-xl bg-[var(--lms-surface-3)] flex items-center justify-center mb-6 group-hover:bg-[var(--color-software-teal)]/20 transition-colors">
-                            <FiBookOpen size={28} className="text-[var(--lms-text-muted)] group-hover:text-[var(--lms-accent-text)]" />
-                        </div>
+                                <span className="mb-3 w-fit rounded-full border border-[color-mix(in_srgb,var(--hub-accent)_35%,transparent)] bg-[color-mix(in_srgb,var(--hub-accent)_10%,transparent)] px-3 py-1 text-[11px] font-semibold tracking-wide text-[var(--hub-accent)]">
+                                    {c.badge}
+                                </span>
 
-                        <h2 className="text-2xl font-bold text-[var(--lms-text)] mb-3">Eksplorasi Konsep</h2>
-                        <p className="text-[var(--lms-text-muted)] leading-relaxed text-sm">
-                            Pelajari teori dasar, baca dokumentasi, dan pahami studi kasus dari materi ini secara terstruktur.
-                        </p>
+                                <h2 className="mb-2 text-xl font-bold text-[var(--lms-text)]">{c.judul}</h2>
+                                <p className="text-sm leading-relaxed text-[var(--lms-text-muted)]">{c.deskripsi}</p>
 
-                        <div className="mt-8 font-bold text-sm text-[var(--lms-accent-2-text)] group-hover:text-[var(--lms-text)] transition-colors flex items-center gap-2">
-                            Mulai Membaca <span className="group-hover:translate-x-1 transition-transform">→</span>
-                        </div>
-                    </Link>
-
-                    {/* Card 2: Knowledge Check */}
-                    <Link
-                        to={`/kuis/${id}`}
-                        className="group bg-[var(--lms-surface)] border border-[var(--lms-border)] hover:border-[var(--color-software-teal)] rounded-2xl p-8 transition-all hover:-translate-y-2 shadow-lg flex flex-col items-start relative overflow-hidden"
-                    >
-                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--lms-border-strong)] to-[var(--lms-border-soft)] group-hover:from-[var(--color-software-teal)] group-hover:to-[var(--color-software-bright)] transition-all"></div>
-
-                        <div className="w-14 h-14 rounded-xl bg-[var(--lms-surface-3)] flex items-center justify-center mb-6 group-hover:bg-[var(--color-software-teal)]/20 transition-colors">
-                            <FiCheckSquare size={28} className="text-[var(--lms-text-muted)] group-hover:text-[var(--lms-accent-text)]" />
-                        </div>
-
-                        <h2 className="text-2xl font-bold text-[var(--lms-text)] mb-3">Knowledge Check</h2>
-                        <p className="text-[var(--lms-text-muted)] leading-relaxed text-sm">
-                            Uji pemahamanmu dari Eksplorasi Konsep. Dapatkan skor minimal 70% untuk menyelesaikan modul ini!
-                        </p>
-
-                        <div className="mt-8 font-bold text-sm text-[var(--lms-accent-2-text)] group-hover:text-[var(--lms-text)] transition-colors flex items-center gap-2">
-                            Mulai Evaluasi <span className="group-hover:translate-x-1 transition-transform">→</span>
-                        </div>
-                    </Link>
-
-
-
-                {/* Card 3: Debugging Jiwa  */}
-                    <Link
-                        to={`/eksplorasi/${id}?view=debug`}
-                        className="group bg-[var(--lms-surface)] border border-[var(--lms-border)] hover:border-amber-500 rounded-2xl p-8 transition-all hover:-translate-y-2 shadow-lg flex flex-col items-start relative overflow-hidden"
-                    >
-  
-                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--lms-border-strong)] to-[var(--lms-border-soft)] group-hover:from-amber-600 group-hover:to-yellow-500 transition-all"></div>
-
-   
-                        <div className="w-14 h-14 rounded-xl bg-[var(--lms-surface-3)] flex items-center justify-center mb-6 group-hover:bg-amber-500/10 transition-colors">
-        
-                        <FiActivity className="text-[var(--lms-text-muted)] group-hover:text-amber-400" size={28} />
-                        </div>
-
-                        <h2 className="text-2xl font-bold text-[var(--lms-text)] mb-3">Debugging Jiwa</h2>
-                        <p className="text-[var(--lms-text-muted)] leading-relaxed text-sm">
-                        Bukan tentang motivasi sesaat, tetapi tentang bertumbuh setiap hari.
-                        </p>
-
-                        <div className="mt-8 font-bold text-sm text-amber-500 group-hover:text-[var(--lms-text)] transition-colors flex items-center gap-2">
-                        Perkuat Mental <span className="group-hover:translate-x-1 transition-transform">→</span>
-                        </div>
-                    </Link>
+                                <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-bold text-[var(--hub-accent)]">
+                                    {c.cta}
+                                    <FiArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
+                                </span>
+                            </Link>
+                        );
+                    })}
                 </div>
             </div>
         </div>
